@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Canis IPTV - TV Online Ilimitada</title>
+  <style>
+    body { margin: 0; font-family: Arial, sans-serif; background: #0f0f0f; color: #fff; }
+    header { background: #111; padding: 20px; text-align: center; }
+    header h1 { margin: 0; font-size: 2.5rem; color: #00ff88; }
+    nav { margin-top: 10px; }
+    nav a { margin: 0 15px; text-decoration: none; color: #fff; font-weight: bold; }
+    nav a:hover { color: #00ff88; }
+    .hero { background: url('https://picsum.photos/1920/600?random=1') center/cover no-repeat; height: 400px; display: flex; align-items: center; justify-content: center; text-align: center; }
+    .hero h2 { font-size: 2.5rem; color: #fff; background: rgba(0,0,0,0.6); padding: 20px; border-radius: 12px; }
+    .section { padding: 50px 20px; text-align: center; }
+    .section h3 { font-size: 2rem; margin-bottom: 20px; color: #00ff88; }
+    .plans { display: flex; flex-wrap: wrap; justify-content: center; gap: 20px; }
+    .plan { background: #1a1a1a; padding: 20px; border-radius: 12px; width: 300px; box-shadow: 0 0 10px rgba(0,0,0,0.5); }
+    .plan h4 { margin-top: 0; color: #00ff88; }
+    .plan p { margin: 10px 0; }
+    .plan button { background: #00ff88; border: none; padding: 10px 20px; border-radius: 8px; font-weight: bold; cursor: pointer; }
+    .plan button:hover { background: #00cc66; }
+    form { max-width: 400px; margin: 0 auto; background: #1a1a1a; padding: 20px; border-radius: 12px; box-shadow: 0 0 10px rgba(0,0,0,0.5); }
+    form input, form textarea, form button { width: 100%; margin: 10px 0; padding: 10px; border-radius: 8px; border: none; }
+    form input, form textarea { background: #111; color: #fff; }
+    form button { background: #00ff88; font-weight: bold; cursor: pointer; }
+    form button:hover { background: #00cc66; }
+    footer { background: #111; padding: 20px; text-align: center; font-size: 0.9rem; }
+
+    .whatsapp-btn { position: fixed; bottom: 20px; right: 20px; background: #25D366; color: white; border-radius: 50%; width: 60px; height: 60px; display: flex; align-items: center; justify-content: center; font-size: 30px; box-shadow: 0 0 10px rgba(0,0,0,0.5); text-decoration: none; transition: 0.3s; z-index: 1000; }
+    .whatsapp-btn:hover { transform: scale(1.1); background: #20b955; }
+
+    .popup { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); display: flex; align-items: center; justify-content: center; visibility: hidden; opacity: 0; transition: 0.3s; z-index: 2000; }
+    .popup.active { visibility: visible; opacity: 1; }
+    .popup-content { background: #1a1a1a; padding: 30px; border-radius: 15px; text-align: center; max-width: 400px; box-shadow: 0 0 15px rgba(0,0,0,0.5); }
+    .popup-content h3 { color: #00ff88; margin-bottom: 15px; }
+    .popup-content p { margin-bottom: 20px; }
+    .popup-content #countdown { font-size: 1.5rem; font-weight: bold; color: #ff4444; margin-bottom: 10px; }
+    .popup-content #warning { font-size: 1.2rem; color: #ff4444; font-weight: bold; margin-bottom: 15px; display: none; }
+    .popup-content button { background: #00ff88; border: none; padding: 10px 20px; border-radius: 8px; font-weight: bold; cursor: pointer; }
+    .popup-content button:hover { background: #00cc66; }
+
+    @media (max-width: 768px) { .hero h2 { font-size: 1.8rem; } .plans { flex-direction: column; align-items: center; } nav a { display: inline-block; margin: 5px 10px; } }
+  </style>
+  <script>
+    function enviarWhatsApp(event) {
+      event.preventDefault();
+      let nome = document.querySelector('[name=nome]').value;
+      let email = document.querySelector('[name=email]').value;
+      let mensagem = document.querySelector('[name=mensagem]').value;
+      let numero = '5599999999999';
+      let texto = `👋 Olá, obrigado por entrar em contato com o *Canis IPTV*!%0A%0AMeu nome é ${nome}.%0AMeu e-mail é ${email}.%0A%0A📩 Mensagem:%0A${mensagem}`;
+      window.open(`https://wa.me/${numero}?text=${texto}`, '_blank');
+    }
+
+    function setCookie(cname, cvalue, exdays) { const d = new Date(); d.setTime(d.getTime() + (exdays*24*60*60*1000)); document.cookie = cname + "=" + cvalue + ";expires="+d.toUTCString()+";path=/"; }
+    function getCookie(cname) { let name = cname + "="; let decodedCookie = decodeURIComponent(document.cookie); let ca = decodedCookie.split(';'); for(let c of ca) { c = c.trim(); if (c.indexOf(name) == 0) return c.substring(name.length); } return ""; }
+
+    let tempoInicial = 10*60;
+    let tempoRestante = tempoInicial;
+    function iniciarContagem() {
+      const countdownEl = document.getElementById("countdown");
+      const warningEl = document.getElementById("warning");
+      let savedTime = getCookie("tempoRestante");
+      if (savedTime) tempoRestante = parseInt(savedTime);
+      let timer = setInterval(function() {
+        let minutos = Math.floor(tempoRestante/60);
+        let segundos = tempoRestante % 60;
+        segundos = segundos < 10 ? "0"+segundos : segundos;
+        countdownEl.textContent = `⏳ Oferta expira em ${minutos}:${segundos}`;
+
+        if (tempoRestante <= 60 && tempoRestante > 0) {
+          warningEl.style.display = "block";
+          warningEl.textContent = "⏳ Seu tempo está acabando! Aproveite agora!";
+        } else {
+          warningEl.style.display = "none";
+        }
+
+        tempoRestante--;
+        setCookie("tempoRestante", tempoRestante, 1);
+        if (tempoRestante < 0) { clearInterval(timer); countdownEl.textContent = "⚠️ Oferta expirada!"; warningEl.style.display = "none"; }
+      }, 1000);
+    }
+
+    function fecharPopup() { document.getElementById('popup').classList.remove('active'); }
+
+    window.onload = function() {
+      let popupShown = getCookie("popupShown");
+      if (popupShown != "yes") {
+        setTimeout(() => { document.getElementById('popup').classList.add('active'); setCookie("popupShown", "yes", 1); iniciarContagem(); }, 5000);
+      } else {
+        let savedTime = getCookie("tempoRestante");
+        if (savedTime && parseInt(savedTime) > 0) {
+          document.getElementById('popup').classList.add('active');
+          iniciarContagem();
+        }
+      }
+    }
+  </script>
+</head>
+<body>
+  <header><h1>Canis IPTV</h1><nav><a href="#planos">Planos</a><a href="#sobre">Sobre</a><a href="#contato">Contato</a></nav></header>
+  <section class="hero"><h2>Assista milhares de canais e filmes com qualidade HD</h2></section>
+  <section id="planos" class="section"><h3>Nossos Planos</h3><div class="plans">
+      <div class="plan"><h4>Básico</h4><p>+5.000 Canais</p><p>Filmes e Séries</p><p>Suporte 24/7</p><button>Assinar</button></div>
+      <div class="plan"><h4>Premium</h4><p>+10.000 Canais</p><p>Filmes, Séries e Esportes</p><p>Suporte VIP</p><button>Assinar</button></div>
+      <div class="plan"><h4>Ultimate</h4><p>+15.000 Canais</p><p>Conteúdo Adulto</p><p>Qualidade 4K</p><button>Assinar</button></div>
+  </div></section>
+  <section id="sobre" class="section"><h3>Sobre Nós</h3><p>O <strong>Canis IPTV</strong> oferece a melhor experiência em entretenimento, com canais nacionais e internacionais, filmes, séries e esportes ao vivo, tudo em alta qualidade.</p></section>
+  <section id="contato" class="section"><h3>Contato</h3><p>📱 WhatsApp: <a href="https://wa.me/5599999999999" target="_blank" style="color:#00ff88">Clique aqui</a></p><p>📧 E-mail: suporte@canisiptv.com</p>
+    <form onsubmit="enviarWhatsApp(event)"><input type="text" name="nome" placeholder="Seu nome" required><input type="email" name="email" placeholder="Seu e-mail" required><textarea name="mensagem" rows="4" placeholder="Sua mensagem" required></textarea><button type="submit">Enviar pelo WhatsApp</button></form>
+  </section>
+  <footer><p>© 2025 Canis IPTV - Todos os direitos reservados</p></footer>
+  <a href="https://wa.me/5599999999999?text=👋 Olá! Gostaria de saber mais sobre os planos do Canis IPTV." target="_blank" class="whatsapp-btn">💬</a>
+  <div class="popup" id="popup">
+    <div class="popup-content">
+      <h3>🎉 Oferta Especial!</h3>
+      <p>Ganhe <strong>7 dias grátis</strong> ao testar o Canis IPTV hoje mesmo!</p>
+      <div id="countdown">⏳ Oferta expira em 10:00</div>
+      <div id="warning"></div>
+      <button onclick="window.open('https://wa.me/5599999999999?text=Quero%20meu%20teste%20grátis%20de%207%20dias%20Canis%20IPTV!','_blank')">Quero meu Teste Grátis</button><br><br>
+      <button onclick="fecharPopup()">Fechar</button>
+    </div>
+  </div>
+</body>
+</html>
